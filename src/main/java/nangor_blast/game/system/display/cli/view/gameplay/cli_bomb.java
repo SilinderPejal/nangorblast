@@ -25,13 +25,19 @@ public class cli_bomb {
         for (bomb b : session.get_bomb_manager().get_bombs()) {
 
             graphics.setForegroundColor(
-                TextColor.ANSI.WHITE
+                new TextColor.RGB(100, 100, 100)
             );
+
+            String symbol = switch (b.get_type()) {
+                case normal -> "o ";
+                case pumped -> "\uFE0E ";
+                case remote -> "R ";
+            };
 
             graphics.putString(
                 start_x + b.get_x() * 2,
                 start_y + b.get_y(),
-                "o "
+                symbol
             );
         }
 

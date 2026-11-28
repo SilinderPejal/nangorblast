@@ -26,7 +26,7 @@ public class cli_bomb_ui {
         int ui_y = start_y - 1;
 
         graphics.setForegroundColor(
-            new TextColor.RGB(160, 160, 160)
+            new TextColor.RGB(100, 100, 100)
         );
 
         int available_bombs = Math.max(
@@ -35,12 +35,20 @@ public class cli_bomb_ui {
                 - session.get_player().get_active_bombs()
         );
 
+        String symbol = switch (
+            session.get_bomb_manager().get_selected_type()
+        ) {
+            case normal -> "o ";
+            case pumped -> "\u2738 ";
+            case remote -> "R";
+        };
+
         for (int i = 0; i < available_bombs; i++) {
 
             graphics.putString(
                 ui_x + (i * 2),
                 ui_y,
-                "o "
+                symbol
             );
         }
     }
