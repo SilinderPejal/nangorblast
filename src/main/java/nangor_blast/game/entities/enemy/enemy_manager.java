@@ -1,16 +1,18 @@
+
 package nangor_blast.game.entities.enemy;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import nangor_blast.game.entities.player.player;
 import nangor_blast.game.environment.game_map;
 import nangor_blast.game.system.bomb_manager;
+
 import nangor_blast.interfaces.blast_block;
 import nangor_blast.interfaces.blast_world;
 
 public class enemy_manager {
-
     private final game_map map;
     private final bomb_manager bomb_manager;
     private final player player;
@@ -19,21 +21,25 @@ public class enemy_manager {
 
     private final List<enemy> enemies = new ArrayList<>();
 
-    private static final long contact_damage_interval_nanos = 1_500_000_000L;
+    private static final long contact_damage_interval_nanos =
+        1_500_000_000L;
 
     private long next_contact_damage_nanos;
     private long last_update_nanos;
 
-    public enemy_manager(game_map map, bomb_manager bomb_manager, player player) {
+    public enemy_manager(
+        game_map map,
+        bomb_manager bomb_manager,
+        player player
+    ) {
+
         this.map = map;
         this.bomb_manager = bomb_manager;
         this.player = player;
 
-        this.next_contact_damage_nanos = 0;
-        this.last_update_nanos = System.nanoTime();
+        next_contact_damage_nanos = 0;
+        last_update_nanos = System.nanoTime();
 
-        // Collision world khusus enemy.
-        // Enemy tidak bisa menempati tile enemy lain atau bomb.
         enemy_world = new blast_world() {
 
             @Override
@@ -41,7 +47,8 @@ public class enemy_manager {
                 return map.is_out_of_bounds(x, y);
             }
 
-            @Override
+            @Override 
+            //collision
             public boolean is_walkable(int x, int y) {
                 if (!map.is_walkable(x, y)) {
                     return false;
@@ -55,7 +62,7 @@ public class enemy_manager {
             }
 
             @Override
-            public java.util.Optional<blast_block> get_block_at(
+            public Optional<blast_block> get_block_at(
                 int x,
                 int y
             ) {
@@ -106,7 +113,10 @@ public class enemy_manager {
                 }
 
                 if (tile == 'B') {
-                    add_enemy(new mantis(x, y));
+
+                    add_enemy(
+                        new mantis(x, y)
+                    );
                 }
             }
         }
@@ -116,6 +126,7 @@ public class enemy_manager {
 
         List<int[]> route = new ArrayList<>();
 
+        //posisi awal enemy
         route.add(new int[] { x, y });
 
         int[][] directions = {
@@ -125,6 +136,7 @@ public class enemy_manager {
             { 0, -1 }
         };
 
+        //cari tile walkable untuk route enemy
         for (int[] direction : directions) {
 
             int nx = x + direction[0];
@@ -134,7 +146,11 @@ public class enemy_manager {
                 map.is_inside(nx, ny)
                 && map.is_walkable(nx, ny)
             ) {
-                route.add(new int[] { nx, ny });
+
+                route.add(
+                    new int[] { nx, ny }
+                );
+
                 break;
             }
         }
@@ -142,15 +158,16 @@ public class enemy_manager {
         return route;
     }
 
-    private void add_enemy(enemy enemy) {
+    private void add_enemy(enemy new_enemy) {
 
-        if (enemy == null) {
+        if (new_enemy == null) {
             return;
         }
 
-        enemies.add(enemy);
+        enemies.add(new_enemy);
 
-        bomb_manager.add_target(enemy);
+        //enemy didaftarkan sebagai target bomb agar bisa terkena explosion
+        bomb_manager.add_target(new_enemy);
     }
 
     public void update() {
@@ -162,7 +179,7 @@ public class enemy_manager {
 
         last_update_nanos = now;
 
-        // Membatasi delta time ketika program mengalami lag.
+        // Batasi delta time jika game mengalami lag.
         delta_time = Math.min(delta_time, 0.25);
 
         update(delta_time);
@@ -178,6 +195,7 @@ public class enemy_manager {
 
         for (enemy current_enemy : enemies) {
 
+            // Enemy mati tidak perlu di-update.
             if (!current_enemy.is_alive()) {
                 continue;
             }
@@ -188,7 +206,7 @@ public class enemy_manager {
                 player
             );
 
-            // Boss dapat meminta spawn enemy tambahan.
+
             if (current_enemy instanceof boss_enemy boss) {
 
                 pending_spawns.addAll(
@@ -197,10 +215,9 @@ public class enemy_manager {
             }
         }
 
-        // Spawn dilakukan setelah loop agar tidak terjadi
-        // ConcurrentModificationException.
-        for (enemy spawned : pending_spawns) {
-            add_enemy(spawned);
+        for (enemy spawned_enemy : pending_spawns) {
+
+            add_enemy(spawned_enemy);
         }
 
         check_player_collision();
@@ -300,19 +317,4 @@ public class enemy_manager {
 
         return true;
     }
-    
-    public boolean are_all_bosses_defeated() {
-
-    for (enemy current_enemy : enemies) {
-
-        if (
-            current_enemy instanceof boss_enemy
-            && current_enemy.is_alive()
-        ) {
-            return false;
-        }
-    }
-
-    return true;
-}
 }
