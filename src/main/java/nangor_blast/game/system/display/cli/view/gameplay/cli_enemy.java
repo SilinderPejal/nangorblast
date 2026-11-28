@@ -7,6 +7,9 @@ import com.googlecode.lanterna.screen.Screen;
 
 import nangor_blast.game.entities.enemy.enemy;
 import nangor_blast.game.entities.enemy.boss_enemy;
+import nangor_blast.game.entities.enemy.chase_enemy;
+import nangor_blast.game.entities.enemy.patrol_enemy;
+import nangor_blast.game.entities.enemy.hatchling;
 import nangor_blast.game.system.game_session;
 import nangor_blast.game.environment.game_map;
 
@@ -53,7 +56,6 @@ public class cli_enemy {
             }
         }
 
-        // Render enemy yang masih hidup.
         for (
             enemy current_enemy :
             session.get_enemy_manager().get_active_enemies()
@@ -65,7 +67,22 @@ public class cli_enemy {
             if (current_enemy instanceof boss_enemy) {
 
                 symbol = 'B';
-                color = TextColor.ANSI.MAGENTA;
+                color = TextColor.ANSI.GREEN;
+
+            } else if (current_enemy instanceof hatchling) {
+
+                symbol = 'h';
+                color = TextColor.ANSI.GREEN;
+
+            } else if (current_enemy instanceof chase_enemy) {
+
+                symbol = 'c';
+                color = TextColor.ANSI.RED;
+
+            } else if (current_enemy instanceof patrol_enemy) {
+
+                symbol = 'p';
+                color = TextColor.ANSI.RED;
 
             } else {
 

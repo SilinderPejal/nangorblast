@@ -55,16 +55,6 @@ public class cli_map {
                         }
                         break;
 
-                    case 'E':
-                        graphics.setForegroundColor(TextColor.ANSI.RED);
-                        tile = "E ";
-                        break;
-
-                    case 'B':
-                        graphics.setForegroundColor(TextColor.ANSI.MAGENTA);
-                        tile = "B ";
-                        break;
-
                     case 'X':
                         graphics.setForegroundColor(TextColor.ANSI.GREEN);
                         tile = "X ";
