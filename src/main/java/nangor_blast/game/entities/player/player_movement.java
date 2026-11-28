@@ -1,7 +1,9 @@
+
 package nangor_blast.game.entities.player;
 
 import nangor_blast.game.environment.game_map;
 import nangor_blast.game.environment.ice_tile;
+import nangor_blast.game.entities.enemy.enemy_manager;
 import nangor_blast.game.system.bomb_manager;
 import nangor_blast.game.system.event.game_event;
 import nangor_blast.game.system.event.game_event.event_type;
@@ -10,15 +12,18 @@ import nangor_blast.game.system.event.game_event_manager;
 public class player_movement {
 
     private static final long base_move_interval_nanos = 200_000_000L;
+
     private final game_map map;
     private final ice_tile ice;
 
     private final bomb_manager bomb_manager;
     private final game_event_manager event_manager;
+    private final enemy_manager enemy_manager;
+
     private long next_move_nanos = System.nanoTime();
 
     public player_movement(game_map map) {
-        this(map, null, null);
+        this(map, null, null, null);
     }
 
     public player_movement(
@@ -26,9 +31,19 @@ public class player_movement {
         bomb_manager bomb_manager,
         game_event_manager event_manager
     ) {
+        this(map, bomb_manager, event_manager, null);
+    }
+
+    public player_movement(
+        game_map map,
+        bomb_manager bomb_manager,
+        game_event_manager event_manager,
+        enemy_manager enemy_manager
+    ) {
         this.map = map;
         this.bomb_manager = bomb_manager;
         this.event_manager = event_manager;
+        this.enemy_manager = enemy_manager;
 
         this.ice = new ice_tile(map);
     }
@@ -42,6 +57,13 @@ public class player_movement {
         if (
             bomb_manager != null &&
             bomb_manager.get_bomb_at(x, y) != null
+        ) {
+            return false;
+        }
+
+        if (
+            enemy_manager != null &&
+            enemy_manager.is_enemy_at(x, y)
         ) {
             return false;
         }
@@ -90,7 +112,9 @@ public class player_movement {
         }
 
         // Speed Up membuat gerakan berikutnya bisa dilakukan lebih cepat.
-        next_move_nanos = now + (long) (base_move_interval_nanos / player.get_speed());
+        next_move_nanos = now + (long) (
+            base_move_interval_nanos / player.get_speed()
+        );
 
         if (event_manager != null) {
             event_manager.notify_event(

@@ -5,6 +5,7 @@ import nangor_blast.game.environment.game_map;
 import nangor_blast.game.entities.player.player;
 import nangor_blast.game.entities.player.player1;
 import nangor_blast.game.entities.player.player_respawn;
+import nangor_blast.game.entities.enemy.enemy_manager;
 import nangor_blast.game.system.event.game_event;
 import nangor_blast.game.system.event.game_event.event_type;
 import nangor_blast.game.system.event.game_event_manager;
@@ -23,6 +24,7 @@ public class game_session {
 
     private bomb_manager bomb_manager;
     private player_respawn player_respawn;
+    private enemy_manager enemy_manager;
 
     public game_session() {
 
@@ -47,6 +49,7 @@ public class game_session {
 
         bomb_manager = null;
         player_respawn = null;
+        enemy_manager = null;
     }
 
     public boolean initialize() {
@@ -61,6 +64,7 @@ public class game_session {
 
         bomb_manager = null;
         player_respawn = null;
+        enemy_manager = null;
 
         current_map = new game_map();
 
@@ -88,13 +92,20 @@ public class game_session {
 
         // Remote Detonator bisa diambil satu langkah ke kanan dari spawn.
         current_map.place_power_up(new remote_detonator(2, 1));
-        
+
         bomb_manager = new bomb_manager(
             current_map,
             event_manager
         );
 
         bomb_manager.add_target(player);
+
+        // Inisialisasi enemy setelah map, player, dan bomb manager siap.
+        enemy_manager = new enemy_manager(
+            current_map,
+            bomb_manager,
+            player
+        );
 
         player_respawn = new player_respawn(
             current_map,
@@ -141,6 +152,10 @@ public class game_session {
 
         if (bomb_manager != null) {
             bomb_manager.update(delta_time);
+        }
+
+        if (enemy_manager != null) {
+            enemy_manager.update(delta_time);
         }
 
         if (player_respawn != null) {
@@ -227,6 +242,10 @@ public class game_session {
 
     public player_respawn get_player_respawn() {
         return player_respawn;
+    }
+
+    public enemy_manager get_enemy_manager() {
+        return enemy_manager;
     }
 
     public game_event_manager get_event_manager() {

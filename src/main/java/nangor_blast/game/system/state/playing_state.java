@@ -41,7 +41,8 @@ public class playing_state implements game_state {
         movement = new player_movement(
             session.get_current_map(),
             session.get_bomb_manager(),
-            session.get_event_manager()
+            session.get_event_manager(),
+            session.get_enemy_manager()
         );
     }
 
@@ -54,6 +55,9 @@ public class playing_state implements game_state {
 
         // Update bomb dan proses ledakan.
         session.get_bomb_manager().update();
+
+        // Update enemy AI dan collision.
+        session.get_enemy_manager().update();
 
         // Update proses respawn player.
         session.get_player_respawn().update();
@@ -85,11 +89,15 @@ public class playing_state implements game_state {
             return;
         }
 
-        // Periksa apakah player sudah mencapai exit.
-        if (session.get_current_map().is_exit(
-            current_player.get_x(),
-            current_player.get_y()
-        )) {
+        // Periksa apakah player sudah mencapai exit
+        // dan Boss Enemy telah dikalahkan.
+        if (
+            session.get_current_map().is_exit(
+                current_player.get_x(),
+                current_player.get_y()
+            )
+            && session.get_enemy_manager().are_all_bosses_defeated()
+        ) {
 
             finished = true;
 

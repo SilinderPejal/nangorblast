@@ -17,11 +17,13 @@ public class cli_game {
     private final cli_map map_view;
     private final cli_player player_view;
     private final cli_life_ui life_view;
+    private final cli_enemy enemy_view;
 
     public cli_game() {
         map_view = new cli_map();
         player_view = new cli_player();
         life_view = new cli_life_ui();
+        enemy_view = new cli_enemy();
     }
 
     public void render(
@@ -44,6 +46,15 @@ public class cli_game {
         int start_y = map_view.get_start_y(
             screen,
             session.get_current_map()
+        );
+
+        // Render enemy.
+        enemy_view.render(
+            screen,
+            session,
+            session.get_current_map(),
+            start_x,
+            start_y
         );
 
         TextGraphics graphics = screen.newTextGraphics();
