@@ -1,16 +1,10 @@
-
 package nangor_blast.game.system.display.cli.view.gameplay;
 
 import java.io.IOException;
 
-import com.googlecode.lanterna.TextColor;
-import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.screen.Screen;
 
 import nangor_blast.game.system.game_session;
-import nangor_blast.game.entities.bomb.bomb;
-import nangor_blast.game.entities.bomb.explosion;
-import nangor_blast.game.entities.bomb.blast_tile;
 
 public class cli_game {
 
@@ -18,12 +12,16 @@ public class cli_game {
     private final cli_player player_view;
     private final cli_life_ui life_view;
     private final cli_enemy enemy_view;
+    private final cli_bomb bomb_view;
+    private final cli_bomb_ui bomb_ui;
 
     public cli_game() {
         map_view = new cli_map();
         player_view = new cli_player();
         life_view = new cli_life_ui();
         enemy_view = new cli_enemy();
+        bomb_view = new cli_bomb();
+        bomb_ui = new cli_bomb_ui();
     }
 
     public void render(
@@ -57,40 +55,13 @@ public class cli_game {
             start_y
         );
 
-        TextGraphics graphics = screen.newTextGraphics();
-
-        // Render bomb.
-        for (bomb b : session.get_bomb_manager().get_bombs()) {
-
-            char symbol = switch (b.get_type()) {
-                case normal -> 'o';
-                case pumped -> 'O';
-                case remote -> '8';
-            };
-
-            graphics.setForegroundColor(TextColor.ANSI.RED);
-
-            graphics.putString(
-                start_x + b.get_x() * 2,
-                start_y + b.get_y(),
-                symbol + " "
-            );
-        }
-
-        // Render explosion.
-        for (explosion e : session.get_bomb_manager().get_explosions()) {
-
-            graphics.setForegroundColor(TextColor.ANSI.YELLOW);
-
-            for (blast_tile tile : e.get_area()) {
-
-                graphics.putString(
-                    start_x + tile.x() * 2,
-                    start_y + tile.y(),
-                    "* "
-                );
-            }
-        }
+        // Render bomb and explosion.
+        bomb_view.render(
+            screen,
+            session,
+            start_x,
+            start_y
+        );
 
         // Render player life UI.
         life_view.render(
@@ -104,6 +75,14 @@ public class cli_game {
             screen,
             session.get_player(),
             session.get_current_map()
+        );
+
+        // Render bomb UI.
+        bomb_ui.render(
+            screen,
+            session,
+            start_x,
+            start_y
         );
 
         screen.refresh();
