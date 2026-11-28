@@ -48,27 +48,31 @@ public class playing_state implements game_state {
 
     @Override
     public void update() {
-
+        //jangan update gameplay jika state sudah selesai
         if (finished) {
             return;
         }
 
-        // Update bomb dan proses ledakan.
+        //update bomb dan proses ledakan
         session.get_bomb_manager().update();
 
-        // Update enemy AI dan collision.
+        //update enemy AI, boss AI, hatchling, dan collision dengan player
         session.get_enemy_manager().update();
 
-        // Update proses respawn player.
+        //update proses respawn player
         session.get_player_respawn().update();
 
         player current_player = session.get_player();
 
-        // Update durasi invulnerability.
+        //update durasi invulnerability player
         current_player.update_invulnerability();
 
-        // Periksa apakah player sudah kehabisan lives.
+        //game over check
         if (!current_player.is_alive()) {
+
+            finished = true;
+
+            session.set_game_state(game_state_type.lose);
 
             if (!game_over_notified) {
 
@@ -86,17 +90,22 @@ public class playing_state implements game_state {
                 game_over_notified = true;
             }
 
+            //pindah ke lose state
+            state_manager.change_state(
+                new lose_state()
+            );
+
             return;
         }
 
-        // Periksa apakah player sudah mencapai exit
-        // dan Boss Enemy telah dikalahkan.
+        //game win check (player harus mencapai exit dan semua enemy harus udah gak ada di map)
         if (
             session.get_current_map().is_exit(
                 current_player.get_x(),
                 current_player.get_y()
             )
-            && session.get_enemy_manager().are_all_bosses_defeated()
+            && session.get_enemy_manager()
+                .are_all_enemies_defeated()
         ) {
 
             finished = true;
@@ -114,13 +123,16 @@ public class playing_state implements game_state {
                 )
             );
 
-            state_manager.change_state(new win_state());
+            state_manager.change_state(
+                new win_state()
+            );
+
+            return;
         }
     }
 
     @Override
-    public void exit() {
-    }
+    public void exit() {}
 
     @Override
     public game_state_type get_type() {
