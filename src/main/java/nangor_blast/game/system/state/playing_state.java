@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.state;
 
 import nangor_blast.interfaces.game_state;
@@ -53,6 +52,12 @@ public class playing_state implements game_state {
             return;
         }
 
+        //timer game over check
+        if (session.get_timer().is_time_up()) {
+            handle_game_over();
+            return;
+        }
+
         //update bomb dan proses ledakan
         session.get_bomb_manager().update();
 
@@ -69,32 +74,7 @@ public class playing_state implements game_state {
 
         //game over check
         if (!current_player.is_alive()) {
-
-            finished = true;
-
-            session.set_game_state(game_state_type.lose);
-
-            if (!game_over_notified) {
-
-                session.get_event_manager().notify_event(
-                    new game_event(
-                        event_type.game_over,
-                        session,
-                        current_player,
-                        current_player.get_x(),
-                        current_player.get_y(),
-                        0
-                    )
-                );
-
-                game_over_notified = true;
-            }
-
-            //pindah ke lose state
-            state_manager.change_state(
-                new lose_state()
-            );
-
+            handle_game_over();
             return;
         }
 
@@ -129,6 +109,35 @@ public class playing_state implements game_state {
 
             return;
         }
+    }
+
+    private void handle_game_over() {
+
+        finished = true;
+
+        session.set_game_state(game_state_type.lose);
+
+        if (!game_over_notified) {
+
+            player current_player = session.get_player();
+
+            session.get_event_manager().notify_event(
+                new game_event(
+                    event_type.game_over,
+                    session,
+                    current_player,
+                    current_player.get_x(),
+                    current_player.get_y(),
+                    0
+                )
+            );
+
+            game_over_notified = true;
+        }
+
+        state_manager.change_state(
+            new lose_state()
+        );
     }
 
     @Override

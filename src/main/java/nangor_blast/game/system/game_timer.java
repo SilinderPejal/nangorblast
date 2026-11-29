@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class game_timer {
 
-    private static final int INITIAL_TIME = 300;
+    private static final int INITIAL_TIME = 10;
 
     private final AtomicInteger remaining_time = new AtomicInteger(INITIAL_TIME);
     private ScheduledExecutorService timer;
