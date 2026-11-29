@@ -30,7 +30,7 @@ public class cli_bomb {
 
             String symbol = switch (b.get_type()) {
                 case normal -> "o ";
-                case pumped -> "\uFE0E ";
+                case pumped -> "\u2738 ";
                 case remote -> "R ";
             };
 

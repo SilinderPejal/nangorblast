@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.cli.view.gameplay;
 
 import java.io.IOException;
@@ -14,6 +15,7 @@ public class cli_game {
     private final cli_enemy enemy_view;
     private final cli_bomb bomb_view;
     private final cli_bomb_ui bomb_ui;
+    private final cli_powerup powerup_view;
 
     public cli_game() {
         map_view = new cli_map();
@@ -22,6 +24,7 @@ public class cli_game {
         enemy_view = new cli_enemy();
         bomb_view = new cli_bomb();
         bomb_ui = new cli_bomb_ui();
+        powerup_view = new cli_powerup();
     }
 
     public void render(
@@ -46,7 +49,15 @@ public class cli_game {
             session.get_current_map()
         );
 
-        // Render enemy.
+        //power up
+        powerup_view.render(
+            screen,
+            session.get_current_map(),
+            start_x,
+            start_y
+        );
+
+        //enemy
         enemy_view.render(
             screen,
             session,
@@ -55,7 +66,7 @@ public class cli_game {
             start_y
         );
 
-        // Render bomb and explosion.
+        //bomb and explosion
         bomb_view.render(
             screen,
             session,
@@ -63,21 +74,21 @@ public class cli_game {
             start_y
         );
 
-        // Render player life UI.
+        //player life
         life_view.render(
             screen,
             session.get_player(),
             session.get_current_map()
         );
 
-        // Render player terakhir.
+        //player
         player_view.render(
             screen,
             session.get_player(),
             session.get_current_map()
         );
 
-        // Render bomb UI.
+        //bomb ui
         bomb_ui.render(
             screen,
             session,
