@@ -27,24 +27,44 @@ public class cli_map {
 
             for (int x = 0; x < map.get_width(); x++) {
 
-                if (map.is_exit(x, y)) {
-                    graphics.setForegroundColor(TextColor.ANSI.GREEN);
+                char tile_type = map.get_tile_at(x, y);
 
-                    graphics.putString(
-                        start_x + x * 2,
-                        start_y + y,
-                        "X "
-                    );
+                String tile = ". ";
 
-                } else {
-                    graphics.setForegroundColor(TextColor.ANSI.WHITE);
+                graphics.setForegroundColor(TextColor.ANSI.WHITE);
 
-                    graphics.putString(
-                        start_x + x * 2,
-                        start_y + y,
-                        ". "
-                    );
+                switch (tile_type) {
+
+                    case '#':
+                        tile = "# ";
+                        break;
+
+                    case 'I':
+                        graphics.setForegroundColor(TextColor.ANSI.CYAN);
+                        tile = "I ";
+                        break;
+
+                    case 'D':
+                        if (map.get_block_at(x, y).isPresent()) {
+                            tile = "D ";
+                        }
+                        break;
+
+                    case 'X':
+                        graphics.setForegroundColor(TextColor.ANSI.GREEN);
+                        tile = "X ";
+                        break;
+
+                    default:
+                        tile = ". ";
+                        break;
                 }
+
+                graphics.putString(
+                    start_x + x * 2,
+                    start_y + y,
+                    tile
+                );
             }
         }
     }
