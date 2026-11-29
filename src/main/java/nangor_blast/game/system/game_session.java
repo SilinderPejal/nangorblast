@@ -13,6 +13,7 @@ import nangor_blast.interfaces.game_state.game_state_type;
 import nangor_blast.game.entities.power_up.remote_detonator;
 import nangor_blast.game.entities.block.destructible_block;
 import nangor_blast.game.entities.power_up.power_up_drop;
+import nangor_blast.game.entities.enemy.enemy;
 
 public class game_session {
 
@@ -50,6 +51,14 @@ public class game_session {
             }
         });
 
+        event_manager.add_listener(event -> {
+            if (event.get_type() == event_type.entity_damaged
+                    && event.get_target() instanceof enemy defeated
+                    && !defeated.is_alive()) {
+                score.add_enemy_score(defeated.get_score_value());
+            }
+        });
+        
         bomb_manager = null;
         player_respawn = null;
         enemy_manager = null;

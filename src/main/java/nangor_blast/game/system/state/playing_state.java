@@ -112,6 +112,11 @@ public class playing_state implements game_state {
 
             session.set_game_state(game_state_type.win);
 
+            session.get_score_tracker().add_win_bonus(
+                current_player.get_lives(),
+                session.get_timer().get_remaining_time()
+            );
+
             session.get_event_manager().notify_event(
                 new game_event(
                     event_type.game_won,
