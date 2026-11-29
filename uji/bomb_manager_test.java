@@ -26,7 +26,8 @@ public class bomb_manager_test {
         return m;
     }
 
-    // Maju n langkah masing-masing 0.25 detik (update() membatasi dt maksimum 0.25).
+    // Maju n langkah masing-masing 0.25 detik (update() membatasi dt maksimum
+    // 0.25).
     static void langkah(bomb_manager m, int n) {
         for (int i = 0; i < n; i++) {
             m.update(0.25);
@@ -81,7 +82,7 @@ public class bomb_manager_test {
         check("detonate tanpa unlock -> 0", m.detonate_remote(lain) == 0);
 
         // 5. pumped
-        p = new player1(2, 2);
+        p = new player1(2, 1);
         m = baru(p);
         check("pumped berhasil", m.place_bomb(p, bomb_type.pumped));
         langkah(m, 17);
@@ -90,13 +91,13 @@ public class bomb_manager_test {
         check("pumped: 4.5 detik meledak", m.get_bombs().isEmpty());
 
         // 6. bom ganda di satu tile dan rantai
-        p = new player1(4, 4);
+        p = new player1(2, 1);
         p.increase_bomb_capacity();
         p.increase_bomb_capacity();
         m = baru(p);
         m.place_bomb(p, bomb_type.normal);
         check("bom kedua di tile yang sama ditolak", !m.place_bomb(p, bomb_type.normal));
-        p.set_position(5, 4);
+        p.set_position(3, 1);
         check("bom di tile sebelah diterima", m.place_bomb(p, bomb_type.normal));
         p.set_position(12, 8);
         langkah(m, 12);
@@ -110,7 +111,8 @@ public class bomb_manager_test {
         m.update(-5);
         check("dt negatif dianggap 0", m.get_bombs().size() == 1 && m.get_bombs().get(0).get_fuse_time() == 3.0);
         m.update(100);
-        check("dt sangat besar dibatasi 0.25", m.get_bombs().size() == 1 && m.get_bombs().get(0).get_fuse_time() == 2.75);
+        check("dt sangat besar dibatasi 0.25",
+                m.get_bombs().size() == 1 && m.get_bombs().get(0).get_fuse_time() == 2.75);
 
         // 8. update() tanpa parameter
         m.update();
@@ -130,7 +132,8 @@ public class bomb_manager_test {
         check("default jenis = normal", m.get_selected_type() == bomb_type.normal);
         check("pilih pumped berhasil", m.select_type(p, bomb_type.pumped));
         check("jenis terpilih = pumped", m.get_selected_type() == bomb_type.pumped);
-        check("pilih remote ditolak sebelum unlock", !m.select_type(p, bomb_type.remote) && m.get_selected_type() == bomb_type.pumped);
+        check("pilih remote ditolak sebelum unlock",
+                !m.select_type(p, bomb_type.remote) && m.get_selected_type() == bomb_type.pumped);
         m.place_selected(p);
         check("place_selected memasang pumped", m.get_bomb_at(1, 1).get_type() == bomb_type.pumped);
         p.unlock_remote();
