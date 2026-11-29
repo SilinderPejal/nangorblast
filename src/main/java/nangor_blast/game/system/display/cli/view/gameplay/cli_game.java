@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli.view.gameplay;
 
 import java.io.IOException;
@@ -16,6 +15,7 @@ public class cli_game {
     private final cli_bomb bomb_view;
     private final cli_bomb_ui bomb_ui;
     private final cli_powerup powerup_view;
+    private final cli_timer_ui timer_view;
 
     public cli_game() {
         map_view = new cli_map();
@@ -25,6 +25,7 @@ public class cli_game {
         bomb_view = new cli_bomb();
         bomb_ui = new cli_bomb_ui();
         powerup_view = new cli_powerup();
+        timer_view = new cli_timer_ui();
     }
 
     public void render(
@@ -94,6 +95,12 @@ public class cli_game {
             session,
             start_x,
             start_y
+        );
+
+        //timer ui
+        timer_view.render(
+            screen,
+            session
         );
 
         screen.refresh();

@@ -21,6 +21,7 @@ public class game_session {
     private game_state_type game_state;
 
     private final game_event_manager event_manager;
+    private final game_timer timer;
 
     private bomb_manager bomb_manager;
     private player_respawn player_respawn;
@@ -33,12 +34,13 @@ public class game_session {
         game_state = null;
 
         event_manager = new game_event_manager();
+        timer = new game_timer();
 
-        // Dengarkan penghancuran D dan gunakan map sesi yang sedang aktif.
         event_manager.add_listener(event -> {
             if (event.get_type() == event_type.block_destroyed
                     && event.get_target() instanceof destructible_block
                     && current_map != null) {
+
                 power_up_drop.try_spawn(
                     current_map,
                     event.get_x(),
@@ -66,6 +68,8 @@ public class game_session {
         player_respawn = null;
         enemy_manager = null;
 
+        timer.reset();
+
         current_map = new game_map();
 
         if (!validate_map()) {
@@ -90,8 +94,9 @@ public class game_session {
             current_map.get_spawn_y()
         );
 
-        // Remote Detonator bisa diambil satu langkah ke kanan dari spawn.
-        current_map.place_power_up(new remote_detonator(2, 1));
+        current_map.place_power_up(
+            new remote_detonator(2, 1)
+        );
 
         bomb_manager = new bomb_manager(
             current_map,
@@ -100,7 +105,6 @@ public class game_session {
 
         bomb_manager.add_target(player);
 
-        // Inisialisasi enemy setelah map, player, dan bomb manager siap.
         enemy_manager = new enemy_manager(
             current_map,
             bomb_manager,
@@ -116,6 +120,8 @@ public class game_session {
         player_respawn.add_player(player);
 
         game_state = game_state_type.playing;
+
+        timer.start();
 
         event_manager.notify_event(
             new game_event(
@@ -150,6 +156,12 @@ public class game_session {
             return;
         }
 
+        // Game over karena waktu habis.
+        if (timer.is_time_up()) {
+            game_over();
+            return;
+        }
+
         if (bomb_manager != null) {
             bomb_manager.update(delta_time);
         }
@@ -165,11 +177,32 @@ public class game_session {
         if (player != null) {
             player.update_invulnerability();
 
-            // Lose hanya terjadi jika seluruh nyawa habis.
+            // Game over jika player kehabisan nyawa.
             if (!player.is_alive()) {
-                game_state = game_state_type.lose;
+                game_over();
             }
         }
+    }
+
+    private void game_over() {
+
+        if (game_state != game_state_type.playing) {
+            return;
+        }
+
+        game_state = game_state_type.lose;
+        timer.stop();
+
+        event_manager.notify_event(
+            new game_event(
+                event_type.game_over,
+                this,
+                player,
+                player != null ? player.get_x() : -1,
+                player != null ? player.get_y() : -1,
+                0
+            )
+        );
     }
 
     public boolean validate_map() {
@@ -234,6 +267,10 @@ public class game_session {
 
     public void set_game_state(game_state_type game_state) {
         this.game_state = game_state;
+
+        if (game_state != game_state_type.playing) {
+            timer.stop();
+        }
     }
 
     public bomb_manager get_bomb_manager() {
@@ -250,5 +287,9 @@ public class game_session {
 
     public game_event_manager get_event_manager() {
         return event_manager;
+    }
+
+    public game_timer get_timer() {
+        return timer;
     }
 }
