@@ -89,20 +89,19 @@ public class cli_game {
             session.get_current_map()
         );
 
-        //bomb ui
-        bomb_ui.render(
-            screen,
-            session,
-            start_x,
-            start_y
-        );
+        bomb_ui.render(screen, session, start_x, start_y);
+        timer_view.render(screen, session);
 
-        //timer ui
-        timer_view.render(
-            screen,
-            session
-        );
+        int score_y = start_y + session.get_current_map().get_height();
 
+        if (score_y >= 0 && score_y < screen.getTerminalSize().getRows()) {
+            screen.newTextGraphics().putString(
+                Math.max(0, start_x),
+                score_y,
+                "Score: " + session.get_score_tracker().get_score()
+            );
+        }
+        
         screen.refresh();
     }
 }

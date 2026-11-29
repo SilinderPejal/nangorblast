@@ -335,12 +335,15 @@ public class cli_application implements game_event_listener {
 
                 case win:
 
-                    win_view.render(screen);
+                    win_view.render(
+                        screen,
+                        session.get_score_tracker().get_score()
+                    );
                     break;
 
                 case lose:
 
-                    lose_view.render(screen);
+                    lose_view.render(screen, session.get_score_tracker().get_score());
                     break;
             }
         }

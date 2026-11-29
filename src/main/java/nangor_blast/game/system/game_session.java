@@ -13,12 +13,14 @@ import nangor_blast.interfaces.game_state.game_state_type;
 import nangor_blast.game.entities.power_up.remote_detonator;
 import nangor_blast.game.entities.block.destructible_block;
 import nangor_blast.game.entities.power_up.power_up_drop;
+import nangor_blast.game.entities.enemy.enemy;
 
 public class game_session {
 
     private game_map current_map;
     private player player;
     private game_state_type game_state;
+    private final score_tracker score = new score_tracker();
 
     private final game_event_manager event_manager;
     private final game_timer timer;
@@ -49,6 +51,14 @@ public class game_session {
             }
         });
 
+        event_manager.add_listener(event -> {
+            if (event.get_type() == event_type.entity_damaged
+                    && event.get_target() instanceof enemy defeated
+                    && !defeated.is_alive()) {
+                score.add_enemy_score(defeated.get_score_value());
+            }
+        });
+        
         bomb_manager = null;
         player_respawn = null;
         enemy_manager = null;
@@ -69,6 +79,7 @@ public class game_session {
         enemy_manager = null;
 
         timer.reset();
+        score.reset();
 
         current_map = new game_map();
 
@@ -253,6 +264,10 @@ public class game_session {
         return initialize(true);
     }
 
+    public score_tracker get_score_tracker() {
+        return score;
+    }
+    
     public game_map get_current_map() {
         return current_map;
     }
