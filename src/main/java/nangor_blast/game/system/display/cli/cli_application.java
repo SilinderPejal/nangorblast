@@ -25,7 +25,6 @@ import nangor_blast.game.system.menu.main_menu;
 import nangor_blast.game.system.menu.pause_option;
 
 import nangor_blast.game.system.game_session;
-import nangor_blast.game.entities.player.player_movement;
 
 import nangor_blast.game.system.state.game_state_manager;
 import nangor_blast.game.system.state.playing_state;
@@ -56,15 +55,15 @@ public class cli_application implements game_event_listener {
     private game_state_manager state_manager;
 
     private game_session session;
-    private player_movement movement;
 
     private boolean player_lost;
-    private boolean running;
+    private volatile boolean running;
     private boolean htp_active;
 
     public void start() throws cli_exception {
 
         try {
+
             terminal = new DefaultTerminalFactory().createTerminal();
             screen = new TerminalScreen(terminal);
 
@@ -74,6 +73,7 @@ public class cli_application implements game_event_listener {
             initialize();
 
             running = true;
+
             boolean dirty = true;
 
             while (running) {
@@ -92,6 +92,11 @@ public class cli_application implements game_event_listener {
                 }
 
                 KeyStroke key = screen.pollInput();
+
+                if (key != null && key.getKeyType() == KeyType.EOF) {
+                    running = false;
+                    break;
+                }
 
                 if (menu_error.is_final_screen_active()) {
 
@@ -136,7 +141,6 @@ public class cli_application implements game_event_listener {
                             }
 
                             session = null;
-                            movement = null;
                             player_lost = false;
 
                             menu_error.reset();
@@ -194,7 +198,7 @@ public class cli_application implements game_event_listener {
                             current_state,
                             menu_state,
                             session,
-                            movement
+                            null
                         );
 
                         if (
@@ -255,14 +259,11 @@ public class cli_application implements game_event_listener {
 
                                         state_manager.change_state(playing);
 
-                                        movement = playing.get_movement();
-
                                         dirty = true;
 
                                     } else {
 
                                         session = null;
-                                        movement = null;
 
                                         menu_error.register_invalid_input();
                                         dirty = true;
@@ -278,11 +279,16 @@ public class cli_application implements game_event_listener {
                                     break;
 
                                 case exit:
+
                                     running = false;
                                     break;
                             }
                         }
                     }
+                }
+
+                if (!running) {
+                    break;
                 }
 
                 game_state_type previous_state =
@@ -326,9 +332,11 @@ public class cli_application implements game_event_listener {
                 }
 
                 try {
+
                     Thread.sleep(16);
 
                 } catch (InterruptedException e) {
+
                     Thread.currentThread().interrupt();
                     running = false;
                 }
@@ -392,7 +400,6 @@ public class cli_application implements game_event_listener {
                         }
 
                         session = null;
-                        movement = null;
                         player_lost = false;
 
                         menu_error.reset();
@@ -516,9 +523,14 @@ public class cli_application implements game_event_listener {
 
     public void stop() throws cli_exception {
 
+        running = false;
+
         if (session != null) {
+
             session.get_event_manager().remove_listener(this);
             session.get_timer().stop();
+
+            session = null;
         }
 
         IOException error = null;
@@ -526,12 +538,15 @@ public class cli_application implements game_event_listener {
         if (screen != null) {
 
             try {
+
                 screen.stopScreen();
 
             } catch (IOException e) {
+
                 error = e;
 
             } finally {
+
                 screen = null;
             }
         }
@@ -539,6 +554,7 @@ public class cli_application implements game_event_listener {
         if (terminal != null) {
 
             try {
+
                 terminal.close();
 
             } catch (IOException e) {
@@ -550,6 +566,7 @@ public class cli_application implements game_event_listener {
                 }
 
             } finally {
+
                 terminal = null;
             }
         }

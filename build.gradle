@@ -9,9 +9,18 @@ repositories {
     mavenCentral()
 }
 
+ext {
+    gdxVersion = '1.14.2'
+}
+
 dependencies {
     implementation 'com.googlecode.lanterna:lanterna:3.1.2'
     implementation 'javazoom:jlayer:1.0.1'
+
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
 }
 
 application {
@@ -40,4 +49,17 @@ sourceSets {
             srcDir 'src/main/assets'
         }
     }
+}
+
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+    jvmArgs = ['-Dfile.encoding=UTF-8']
+}
+
+tasks.register('guiRun', JavaExec) {
+    group = 'application'
+    description = 'Run Nangor Blast GUI using LibGDX'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'nangor_blast.game.system.display.gui.libgdx.gui_launcher'
 }
