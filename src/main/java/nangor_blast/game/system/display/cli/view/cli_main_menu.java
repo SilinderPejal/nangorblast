@@ -26,59 +26,122 @@ public class cli_main_menu {
         int height = screen.getTerminalSize().getRows();
 
         int center_x = width / 2;
-        int menu_start_y = height / 2 - 2;
 
-        // Title
-        String title = "NANGOR BLAST";
+        // Logo
+        String[] logo = {
+            " /$$   /$$  /$$$$$$  /$$   /$$  /$$$$$$   /$$$$$$  /$$$$$$$ ",
+            "| $$$ | $$ /$$__  $$| $$$ | $$ /$$__  $$ /$$__  $$| $$__  $$",
+            "| $$$$| $$| $$  \\ $$| $$$$| $$| $$  \\__/| $$  \\ $$| $$  \\ $$",
+            "| $$ $$ $$| $$$$$$$$| $$ $$ $$| $$ /$$$$| $$  | $$| $$$$$$$/",
+            "| $$  $$$$| $$__  $$| $$  $$$$| $$|_  $$| $$  | $$| $$__  $$",
+            "| $$\\  $$$| $$  | $$| $$\\  $$$| $$  \\ $$| $$  | $$| $$  \\ $$",
+            "| $$ \\  $$| $$  | $$| $$ \\  $$|  $$$$$$/|  $$$$$$/| $$  | $$",
+            "|__/  \\__/|__/  |__/|__/  \\__/ \\______/  \\______/ |__/  |__/",
+            "",
+            "",
+            "",
+            " /$$$$$$$  /$$        /$$$$$$   /$$$$$$  /$$$$$$$$ /$$      ",
+            "| $$__  $$| $$       /$$__  $$ /$$__  $$|__  $$__/| $$      ",
+            "| $$  \\ $$| $$      | $$  \\ $$| $$  \\__/   | $$   | $$      ",
+            "| $$$$$$$ | $$      | $$$$$$$$|  $$$$$$    | $$   | $$      ",
+            "| $$__  $$| $$      | $$__  $$ \\____  $$   | $$   |__/      ",
+            "| $$  \\ $$| $$      | $$  | $$ /$$  \\ $$   | $$             ",
+            "| $$$$$$$/| $$$$$$$$| $$  | $$|  $$$$$$/   | $$    /$$      ",
+            "|_______/ |________/|__/  |__/ \\______/    |__/   |__/      ",
+            "",
+            "",
+            ""
+        };
 
-        graphics.setForegroundColor(TextColor.ANSI.YELLOW);
+        TextColor orange = new TextColor.RGB(230, 145, 70);
+        TextColor faded_green = new TextColor.RGB(140, 170, 120);
+
         graphics.setBackgroundColor(TextColor.ANSI.DEFAULT);
 
-        if (menu_start_y - 3 >= 0) {
+        main_menu[] options = main_menu.values();
 
-            graphics.putString(
-                center_x - title.length() / 2,
-                menu_start_y - 3,
-                title,
-                SGR.BOLD
-            );
+        int selected_index = menu_state.get_selected_index();
+
+        int total_height = logo.length + options.length + 1;
+        int start_y = Math.max(0, (height - total_height) / 2);
+
+        // Render logo
+        for (int i = 0; i < logo.length; i++) {
+
+            String line = logo[i];
+
+            int x = center_x - line.length() / 2;
+            int y = start_y + i;
+
+            if (y < 0 || y >= height) {
+                continue;
+            }
+
+            if (x < 0) {
+                x = 0;
+            }
+
+            for (int j = 0; j < line.length(); j++) {
+
+                int char_x = x + j;
+
+                if (char_x >= width) {
+                    break;
+                }
+
+                char character = line.charAt(j);
+
+                if (character == '$') {
+                    graphics.setForegroundColor(faded_green);
+                } else {
+                    graphics.setForegroundColor(orange);
+                }
+
+                graphics.putString(
+                    char_x,
+                    y,
+                    String.valueOf(character)
+                );
+            }
         }
 
         // Menu options
-        main_menu[] options = main_menu.values();
-        int selected_index = menu_state.get_selected_index();
+        int menu_start_y = start_y + logo.length + 1;
 
         for (int i = 0; i < options.length; i++) {
 
             String label = options[i].get_label();
 
+            if (label.equalsIgnoreCase("START GAME")) {
+                label = "Start";
+            }
+
             int option_y = menu_start_y + i;
 
-            String display_label = (i == selected_index)
-                ? "> " + label + " <"
-                : label;
-
-            int label_x = center_x - display_label.length() / 2;
+            int label_x = center_x - label.length() / 2;
 
             if (
                 option_y < 0 ||
                 option_y >= height ||
                 label_x < 0 ||
-                label_x + display_label.length() > width
+                label_x + label.length() > width
             ) {
                 continue;
             }
 
             if (i == selected_index) {
 
-                graphics.setForegroundColor(TextColor.ANSI.YELLOW);
+                graphics.setBackgroundColor(orange);
+                graphics.setForegroundColor(TextColor.ANSI.WHITE);
 
                 graphics.putString(
                     label_x,
                     option_y,
-                    display_label,
+                    label,
                     SGR.BOLD
                 );
+
+                graphics.setBackgroundColor(TextColor.ANSI.DEFAULT);
 
             } else {
 
@@ -87,31 +150,9 @@ public class cli_main_menu {
                 graphics.putString(
                     label_x,
                     option_y,
-                    display_label
+                    label
                 );
             }
-        }
-
-        // Controls
-        String controls = "Use UP/DOWN to navigate | ENTER to select";
-
-        int controls_x = center_x - controls.length() / 2;
-        int controls_y = height - 2;
-
-        if (
-            controls_y >= 0 &&
-            controls_x >= 0 &&
-            controls_x + controls.length() <= width
-        ) {
-
-            graphics.setForegroundColor(TextColor.ANSI.CYAN);
-            graphics.setBackgroundColor(TextColor.ANSI.DEFAULT);
-
-            graphics.putString(
-                controls_x,
-                controls_y,
-                controls
-            );
         }
 
         screen.refresh();

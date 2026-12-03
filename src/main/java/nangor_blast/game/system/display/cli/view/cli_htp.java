@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli.view;
 
 import java.io.IOException;
@@ -76,23 +75,7 @@ public class cli_htp {
                     SGR.BOLD
                 );
 
-            } else if (
-                i == 0 ||
-                i == instructions.length - 1
-            ) {
-
-                graphics.setForegroundColor(TextColor.ANSI.WHITE);
-
-                graphics.putString(
-                    x,
-                    y,
-                    line,
-                    SGR.BOLD
-                );
-
             } else if (i >= 5 && i <= 13) {
-
-                graphics.setForegroundColor(TextColor.ANSI.WHITE);
 
                 int separator = line.indexOf("=");
 
@@ -115,7 +98,8 @@ public class cli_htp {
                     graphics.putString(
                         x + control.length(),
                         y,
-                        description
+                        description,
+                        SGR.BOLD
                     );
 
                 } else {
@@ -125,7 +109,8 @@ public class cli_htp {
                     graphics.putString(
                         x,
                         y,
-                        line
+                        line,
+                        SGR.BOLD
                     );
                 }
 
@@ -136,7 +121,8 @@ public class cli_htp {
                 graphics.putString(
                     x,
                     y,
-                    line
+                    line,
+                    SGR.BOLD
                 );
             }
         }
