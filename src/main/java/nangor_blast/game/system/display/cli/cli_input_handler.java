@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli;
 
 import com.googlecode.lanterna.input.KeyStroke;
@@ -14,6 +13,7 @@ import nangor_blast.interfaces.game_state.game_state_type;
 public class cli_input_handler {
 
     private boolean invalid_input;
+    private boolean pause_requested;
 
     public main_menu handle_input(
         KeyStroke key,
@@ -24,6 +24,7 @@ public class cli_input_handler {
     ) {
 
         invalid_input = false;
+        pause_requested = false;
 
         if (key == null) {
             return null;
@@ -37,10 +38,18 @@ public class cli_input_handler {
                 return handle_menu_input(key_type, menu_state);
 
             case playing:
+
+                if (key_type == KeyType.Escape) {
+                    pause_requested = true;
+                    return null;
+                }
+
                 handle_game_input(key, session, movement);
                 break;
 
             case win:
+            case lose:
+            case pause:
                 break;
 
             default:
@@ -173,5 +182,9 @@ public class cli_input_handler {
 
     public boolean has_invalid_input() {
         return invalid_input;
+    }
+
+    public boolean is_pause_requested() {
+        return pause_requested;
     }
 }

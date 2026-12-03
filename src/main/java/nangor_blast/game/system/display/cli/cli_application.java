@@ -16,10 +16,12 @@ import nangor_blast.game.system.display.cli.view.cli_htp;
 import nangor_blast.game.system.display.cli.view.menu_error;
 import nangor_blast.game.system.display.cli.view.cli_win;
 import nangor_blast.game.system.display.cli.view.cli_lose;
+import nangor_blast.game.system.display.cli.view.cli_pause;
 import nangor_blast.game.system.display.cli.view.gameplay.cli_game;
 
 import nangor_blast.game.system.menu.menu_state;
 import nangor_blast.game.system.menu.main_menu;
+import nangor_blast.game.system.menu.pause_option;
 
 import nangor_blast.game.system.game_session;
 import nangor_blast.game.entities.player.player_movement;
@@ -27,6 +29,7 @@ import nangor_blast.game.entities.player.player_movement;
 import nangor_blast.game.system.state.game_state_manager;
 import nangor_blast.game.system.state.playing_state;
 import nangor_blast.game.system.state.lose_state;
+import nangor_blast.game.system.state.pause_state;
 
 import nangor_blast.game.system.event.game_event;
 import nangor_blast.interfaces.game_event_listener;
@@ -44,6 +47,7 @@ public class cli_application implements game_event_listener {
     private cli_game game_view;
     private cli_win win_view;
     private cli_lose lose_view;
+    private cli_pause pause_view;
 
     private cli_input_handler input_handler;
     private menu_error menu_error;
@@ -115,7 +119,6 @@ public class cli_application implements game_event_listener {
                     game_state_type current_state =
                         state_manager.get_current_state_type();
 
-                    // Handle win and lose screen input
                     if (
                         current_state == game_state_type.win ||
                         current_state == game_state_type.lose
@@ -125,7 +128,7 @@ public class cli_application implements game_event_listener {
                             key != null &&
                             key.getKeyType() == KeyType.Enter
                         ) {
-                            // Remove listener before discarding session
+
                             if (session != null) {
                                 session.get_event_manager()
                                     .remove_listener(this);
@@ -140,6 +143,29 @@ public class cli_application implements game_event_listener {
                             state_manager.change_state(menu_state);
 
                             dirty = true;
+                        }
+
+                    } else if (current_state == game_state_type.pause) {
+
+                        pause_state current_pause =
+                            (pause_state) state_manager.get_current_state();
+
+                        if (key != null) {
+
+                            int previous_index =
+                                current_pause.get_selected_index();
+
+                            handle_pause_input(
+                                key,
+                                current_pause
+                            );
+
+                            if (
+                                previous_index !=
+                                current_pause.get_selected_index()
+                            ) {
+                                dirty = true;
+                            }
                         }
 
                     } else {
@@ -174,6 +200,21 @@ public class cli_application implements game_event_listener {
                             dirty = true;
                         }
 
+                        if (
+                            current_state == game_state_type.playing &&
+                            input_handler.is_pause_requested()
+                        ) {
+
+                            state_manager.change_state(
+                                new pause_state(
+                                    state_manager,
+                                    state_manager.get_current_state()
+                                )
+                            );
+
+                            dirty = true;
+                        }
+
                         if (selected != null) {
 
                             switch (selected) {
@@ -184,7 +225,6 @@ public class cli_application implements game_event_listener {
 
                                     if (session.initialize()) {
 
-                                        // Register CLI as event listener
                                         session.get_event_manager()
                                             .add_listener(this);
 
@@ -228,18 +268,17 @@ public class cli_application implements game_event_listener {
                     }
                 }
 
-                // Update current state
                 game_state_type previous_state =
                     state_manager.get_current_state_type();
 
                 state_manager.update();
 
-                // Handle player death event
                 if (
                     player_lost &&
                     state_manager.get_current_state_type() ==
                     game_state_type.playing
                 ) {
+
                     player_lost = false;
 
                     state_manager.change_state(new lose_state());
@@ -247,7 +286,6 @@ public class cli_application implements game_event_listener {
                     dirty = true;
                 }
 
-                // Refresh gameplay while playing
                 if (
                     state_manager.get_current_state_type() ==
                     game_state_type.playing
@@ -255,7 +293,6 @@ public class cli_application implements game_event_listener {
                     dirty = true;
                 }
 
-                // Detect state transition
                 if (
                     previous_state !=
                     state_manager.get_current_state_type()
@@ -263,7 +300,6 @@ public class cli_application implements game_event_listener {
                     dirty = true;
                 }
 
-                // Refresh gameplay after receiving input
                 if (
                     key != null &&
                     state_manager.get_current_state_type() ==
@@ -290,6 +326,69 @@ public class cli_application implements game_event_listener {
         }
     }
 
+    private void handle_pause_input(
+        KeyStroke key,
+        pause_state current_pause
+    ) {
+
+        if (key == null) {
+            return;
+        }
+
+        KeyType key_type = key.getKeyType();
+
+        switch (key_type) {
+
+            case ArrowUp:
+                current_pause.move_selection(-1);
+                break;
+
+            case ArrowDown:
+                current_pause.move_selection(1);
+                break;
+
+            case Escape:
+                current_pause.resume_game();
+                break;
+
+            case Enter:
+
+                pause_option selected = current_pause.select();
+
+                switch (selected) {
+
+                    case back_to_game:
+                        current_pause.resume_game();
+                        break;
+
+                    case how_to_play:
+                        htp_active = true;
+                        break;
+
+                    case exit:
+
+                        if (session != null) {
+                            session.get_event_manager()
+                                .remove_listener(this);
+                        }
+
+                        session = null;
+                        movement = null;
+                        player_lost = false;
+
+                        menu_error.reset();
+
+                        state_manager.change_state(menu_state);
+                        break;
+                }
+
+                break;
+
+            default:
+                break;
+        }
+    }
+
     private void initialize() {
 
         menu_state = new menu_state();
@@ -299,6 +398,7 @@ public class cli_application implements game_event_listener {
         game_view = new cli_game();
         win_view = new cli_win();
         lose_view = new cli_lose();
+        pause_view = new cli_pause();
 
         input_handler = new cli_input_handler();
         menu_error = new menu_error();
@@ -357,6 +457,14 @@ public class cli_application implements game_event_listener {
                     );
                     break;
 
+                case pause:
+
+                    pause_view.render(
+                        screen,
+                        (pause_state) state_manager.get_current_state()
+                    );
+                    break;
+
                 case win:
 
                     win_view.render(
@@ -378,7 +486,6 @@ public class cli_application implements game_event_listener {
 
     public void stop() throws cli_exception {
 
-        // Unregister listener before closing
         if (session != null) {
             session.get_event_manager().remove_listener(this);
         }

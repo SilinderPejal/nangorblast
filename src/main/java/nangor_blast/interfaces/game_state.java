@@ -6,7 +6,8 @@ public interface game_state {
         menu,
         playing,
         win,
-        lose
+        lose,
+        pause
     }
 
     void enter();
