@@ -1,4 +1,3 @@
-
 package nangor_blast.game.entities.enemy;
 
 import java.util.ArrayList;
@@ -8,11 +7,14 @@ import java.util.Optional;
 import nangor_blast.game.entities.player.player;
 import nangor_blast.game.environment.game_map;
 import nangor_blast.game.system.bomb_manager;
+import nangor_blast.game.system.audio.audio_manager;
+import nangor_blast.game.system.audio.audio_bgm;
 
 import nangor_blast.interfaces.blast_block;
 import nangor_blast.interfaces.blast_world;
 
 public class enemy_manager {
+
     private final game_map map;
     private final bomb_manager bomb_manager;
     private final player player;
@@ -47,9 +49,10 @@ public class enemy_manager {
                 return map.is_out_of_bounds(x, y);
             }
 
-            @Override 
-            //collision
+            @Override
+            // collision
             public boolean is_walkable(int x, int y) {
+
                 if (!map.is_walkable(x, y)) {
                     return false;
                 }
@@ -126,7 +129,7 @@ public class enemy_manager {
 
         List<int[]> route = new ArrayList<>();
 
-        //posisi awal enemy
+        // posisi awal enemy
         route.add(new int[] { x, y });
 
         int[][] directions = {
@@ -136,7 +139,7 @@ public class enemy_manager {
             { 0, -1 }
         };
 
-        //cari tile walkable untuk route enemy
+        // cari tile walkable untuk route enemy
         for (int[] direction : directions) {
 
             int nx = x + direction[0];
@@ -166,7 +169,7 @@ public class enemy_manager {
 
         enemies.add(new_enemy);
 
-        //enemy didaftarkan sebagai target bomb agar bisa terkena explosion
+        // enemy didaftarkan sebagai target bomb agar bisa terkena explosion
         bomb_manager.add_target(new_enemy);
     }
 
@@ -206,7 +209,6 @@ public class enemy_manager {
                 player
             );
 
-
             if (current_enemy instanceof boss_enemy boss) {
 
                 pending_spawns.addAll(
@@ -221,6 +223,36 @@ public class enemy_manager {
         }
 
         check_player_collision();
+
+        check_boss_bgm();
+    }
+
+    private void check_boss_bgm() {
+
+        boolean active_boss_exists = false;
+
+        for (enemy current_enemy : enemies) {
+
+            if (
+                current_enemy instanceof boss_enemy boss
+                && boss.is_alive()
+                && boss.is_activated()
+            ) {
+
+                active_boss_exists = true;
+                break;
+            }
+        }
+
+        audio_manager audio = audio_manager.get_instance();
+
+        if (
+            !active_boss_exists
+            && audio.get_current_bgm() == audio_bgm.boss
+        ) {
+
+            audio.play_bgm(audio_bgm.gameplay);
+        }
     }
 
     private void check_player_collision() {

@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.state;
 
 import nangor_blast.interfaces.game_state;
@@ -6,6 +7,11 @@ import nangor_blast.game.system.game_session;
 import nangor_blast.game.environment.game_map;
 import nangor_blast.game.entities.player.player;
 import nangor_blast.game.entities.player.player_movement;
+import nangor_blast.game.entities.enemy.enemy;
+import nangor_blast.game.entities.enemy.boss_enemy;
+
+import nangor_blast.game.system.audio.audio_manager;
+import nangor_blast.game.system.audio.audio_bgm;
 
 import nangor_blast.game.system.event.game_event;
 import nangor_blast.game.system.event.game_event.event_type;
@@ -15,10 +21,14 @@ public class playing_state implements game_state {
     private final game_state_manager state_manager;
     private final game_session session;
 
+    private final audio_manager audio =
+        audio_manager.get_instance();
+
     private player_movement movement;
 
     private boolean game_over_notified;
     private boolean finished;
+    private boolean boss_bgm_active;
 
     public playing_state(
         game_state_manager state_manager,
@@ -29,6 +39,7 @@ public class playing_state implements game_state {
 
         game_over_notified = false;
         finished = false;
+        boss_bgm_active = false;
     }
 
     @Override
@@ -36,6 +47,7 @@ public class playing_state implements game_state {
 
         game_over_notified = false;
         finished = false;
+        boss_bgm_active = false;
 
         movement = new player_movement(
             session.get_current_map(),
@@ -47,38 +59,33 @@ public class playing_state implements game_state {
 
     @Override
     public void update() {
-        //jangan update gameplay jika state sudah selesai
+
         if (finished) {
             return;
         }
 
-        //timer game over check
         if (session.get_timer().is_time_up()) {
             handle_game_over();
             return;
         }
 
-        //update bomb dan proses ledakan
         session.get_bomb_manager().update();
 
-        //update enemy AI, boss AI, hatchling, dan collision dengan player
         session.get_enemy_manager().update();
 
-        //update proses respawn player
+        update_boss_bgm();
+
         session.get_player_respawn().update();
 
         player current_player = session.get_player();
 
-        //update durasi invulnerability player
         current_player.update_invulnerability();
 
-        //game over check
         if (!current_player.is_alive()) {
             handle_game_over();
             return;
         }
 
-        //game win check (player harus mencapai exit dan semua enemy harus udah gak ada di map)
         if (
             session.get_current_map().is_exit(
                 current_player.get_x(),
@@ -113,6 +120,44 @@ public class playing_state implements game_state {
             );
 
             return;
+        }
+    }
+
+    private void update_boss_bgm() {
+
+        boolean active_boss_exists = false;
+
+        for (enemy current_enemy :
+            session.get_enemy_manager().get_enemies()) {
+
+            if (
+                current_enemy instanceof boss_enemy boss
+                && boss.is_activated()
+                && boss.is_alive()
+            ) {
+
+                active_boss_exists = true;
+                break;
+            }
+        }
+
+        if (
+            active_boss_exists
+            && !boss_bgm_active
+        ) {
+
+            audio.play_bgm(audio_bgm.boss);
+
+            boss_bgm_active = true;
+
+        } else if (
+            !active_boss_exists
+            && boss_bgm_active
+        ) {
+
+            audio.play_bgm(audio_bgm.gameplay);
+
+            boss_bgm_active = false;
         }
     }
 

@@ -331,4 +331,8 @@ public abstract class boss_enemy extends enemy {
         this.facing_dx = dx;
         this.facing_dy = dy;
     }
+
+    public boolean is_activated() {
+    return activated;
+    }
 }
