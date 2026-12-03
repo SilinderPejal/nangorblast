@@ -1,4 +1,3 @@
-
 package nangor_blast.game.entities.player;
 
 import nangor_blast.game.environment.game_map;
@@ -21,6 +20,9 @@ public class player_movement {
     private final enemy_manager enemy_manager;
 
     private long next_move_nanos = System.nanoTime();
+
+    private int facing_dx = 0;
+    private int facing_dy = -1;
 
     public player_movement(game_map map) {
         this(map, null, null, null);
@@ -139,6 +141,9 @@ public class player_movement {
             return false;
         }
 
+        facing_dx = dx;
+        facing_dy = dy;
+
         long now = System.nanoTime();
 
         if (now - next_move_nanos < 0) {
@@ -185,5 +190,22 @@ public class player_movement {
         notify_event(event_type.player_moved, player, 0);
 
         return true;
+    }
+
+    public boolean kick_bomb(player player) {
+
+        if (
+            player == null ||
+            bomb_manager == null ||
+            facing_dx == 0 && facing_dy == 0
+        ) {
+            return false;
+        }
+
+        return bomb_manager.kick_bomb(
+            player,
+            facing_dx,
+            facing_dy
+        );
     }
 }

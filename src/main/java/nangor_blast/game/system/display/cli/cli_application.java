@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli;
 
 import java.io.IOException;
@@ -25,6 +24,8 @@ import nangor_blast.game.system.menu.main_menu;
 import nangor_blast.game.system.menu.pause_option;
 
 import nangor_blast.game.system.game_session;
+
+import nangor_blast.game.entities.player.player_movement;
 
 import nangor_blast.game.system.state.game_state_manager;
 import nangor_blast.game.system.state.playing_state;
@@ -193,12 +194,22 @@ public class cli_application implements game_event_listener {
                                 menu_state.get_selected_index();
                         }
 
+                        player_movement movement = null;
+
+                        if (current_state == game_state_type.playing) {
+
+                            playing_state current_playing =
+                                (playing_state) state_manager.get_current_state();
+
+                            movement = current_playing.get_movement();
+                        }
+
                         main_menu selected = input_handler.handle_input(
                             key,
                             current_state,
                             menu_state,
                             session,
-                            null
+                            movement
                         );
 
                         if (

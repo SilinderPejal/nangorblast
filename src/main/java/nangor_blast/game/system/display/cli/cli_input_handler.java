@@ -109,7 +109,6 @@ public class cli_input_handler {
 
         switch (input) {
 
-            // SPACE atau B untuk memasang bomb.
             case ' ':
             case 'b':
                 session.get_bomb_manager().place_selected(
@@ -117,7 +116,6 @@ public class cli_input_handler {
                 );
                 return;
 
-            // Memilih jenis bomb.
             case '1':
                 session.get_bomb_manager().select_type(
                     session.get_player(),
@@ -139,9 +137,14 @@ public class cli_input_handler {
                 );
                 return;
 
-            // Detonasi seluruh remote bomb milik player.
             case 'q':
                 session.get_bomb_manager().detonate_remote(
+                    session.get_player()
+                );
+                return;
+
+            case 'f':
+                movement.kick_bomb(
                     session.get_player()
                 );
                 return;
