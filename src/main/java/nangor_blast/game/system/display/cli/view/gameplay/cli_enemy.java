@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli.view.gameplay;
 
 import com.googlecode.lanterna.TextColor;
@@ -10,10 +9,13 @@ import nangor_blast.game.entities.enemy.boss_enemy;
 import nangor_blast.game.entities.enemy.chase_enemy;
 import nangor_blast.game.entities.enemy.patrol_enemy;
 import nangor_blast.game.entities.enemy.hatchling;
+import nangor_blast.game.entities.enemy.attack_phase;
 import nangor_blast.game.system.game_session;
 import nangor_blast.game.environment.game_map;
 
 public class cli_enemy {
+
+    private static final long blink_interval = 150;
 
     public void render(
         Screen screen,
@@ -56,10 +58,42 @@ public class cli_enemy {
             }
         }
 
+        // Tampilkan peringatan tile yang akan terkena serangan boss.
         for (
             enemy current_enemy :
             session.get_enemy_manager().get_active_enemies()
         ) {
+
+            if (
+                current_enemy instanceof boss_enemy boss
+                && boss.get_attack_state() == attack_phase.warning
+            ) {
+
+                graphics.setForegroundColor(TextColor.ANSI.YELLOW);
+
+                for (int[] tile : boss.get_danger_tiles()) {
+
+                    graphics.putString(
+                        start_x + tile[0] * 2,
+                        start_y + tile[1],
+                        "! "
+                    );
+                }
+            }
+        }
+
+        for (
+            enemy current_enemy :
+            session.get_enemy_manager().get_active_enemies()
+        ) {
+
+            if (
+                current_enemy instanceof boss_enemy boss
+                && boss.is_vulnerable()
+                && (System.currentTimeMillis() / blink_interval) % 2 == 0
+            ) {
+                continue;
+            }
 
             char symbol;
             TextColor color;
