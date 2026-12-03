@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system.display.cli;
 
 import java.io.IOException;
@@ -13,6 +12,7 @@ import com.googlecode.lanterna.terminal.Terminal;
 import nangor_blast.exception.cli_exception;
 
 import nangor_blast.game.system.display.cli.view.cli_main_menu;
+import nangor_blast.game.system.display.cli.view.cli_htp;
 import nangor_blast.game.system.display.cli.view.menu_error;
 import nangor_blast.game.system.display.cli.view.cli_win;
 import nangor_blast.game.system.display.cli.view.cli_lose;
@@ -40,6 +40,7 @@ public class cli_application implements game_event_listener {
 
     private menu_state menu_state;
     private cli_main_menu main_menu_view;
+    private cli_htp htp_view;
     private cli_game game_view;
     private cli_win win_view;
     private cli_lose lose_view;
@@ -54,6 +55,7 @@ public class cli_application implements game_event_listener {
 
     private boolean player_lost;
     private boolean running;
+    private boolean htp_active;
 
     public void start() throws cli_exception {
 
@@ -93,6 +95,19 @@ public class cli_application implements game_event_listener {
                         key.getKeyType() == KeyType.Enter
                     ) {
                         running = false;
+                    }
+
+                } else if (htp_active) {
+
+                    if (
+                        key != null &&
+                        (
+                            key.getKeyType() == KeyType.Enter ||
+                            key.getKeyType() == KeyType.Escape
+                        )
+                    ) {
+                        htp_active = false;
+                        dirty = true;
                     }
 
                 } else {
@@ -199,7 +214,10 @@ public class cli_application implements game_event_listener {
                                     break;
 
                                 case how_to_play:
-                                    // Instructions will be implemented later.
+
+                                    htp_active = true;
+                                    dirty = true;
+
                                     break;
 
                                 case exit:
@@ -277,6 +295,7 @@ public class cli_application implements game_event_listener {
         menu_state = new menu_state();
 
         main_menu_view = new cli_main_menu();
+        htp_view = new cli_htp();
         game_view = new cli_game();
         win_view = new cli_win();
         lose_view = new cli_lose();
@@ -288,6 +307,7 @@ public class cli_application implements game_event_listener {
         state_manager.change_state(menu_state);
 
         player_lost = false;
+        htp_active = false;
     }
 
     @Override
@@ -310,6 +330,10 @@ public class cli_application implements game_event_listener {
         if (menu_error.is_final_screen_active()) {
 
             menu_error.render_final_screen(screen);
+
+        } else if (htp_active) {
+
+            htp_view.render(screen);
 
         } else {
 
@@ -343,7 +367,10 @@ public class cli_application implements game_event_listener {
 
                 case lose:
 
-                    lose_view.render(screen, session.get_score_tracker().get_score());
+                    lose_view.render(
+                        screen,
+                        session.get_score_tracker().get_score()
+                    );
                     break;
             }
         }
