@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.cli.view;
 
 import java.io.IOException;
@@ -27,115 +28,71 @@ public class cli_pause {
         int center_x = width / 2;
         int menu_start_y = height / 2 - 1;
 
-        String title = pause_state.is_showing_instructions()
-            ? "HOW TO PLAY"
-            : "PAUSED";
+        TextColor orange = new TextColor.RGB(230, 145, 70);
 
-        graphics.setForegroundColor(TextColor.ANSI.YELLOW);
+        String title = "Pause";
 
-        if (center_x - title.length() / 2 >= 0) {
+        graphics.setForegroundColor(orange);
+
+        int title_x = center_x - title.length() / 2;
+        int title_y = menu_start_y - 4;
+
+        if (
+            title_x >= 0 &&
+            title_y >= 0 &&
+            title_x + title.length() <= width &&
+            title_y < height
+        ) {
             graphics.putString(
-                center_x - title.length() / 2,
-                menu_start_y - 4,
+                title_x,
+                title_y,
                 title,
                 SGR.BOLD
             );
         }
 
-        if (pause_state.is_showing_instructions()) {
+        pause_option[] options = pause_option.values();
 
-            String[] instructions = {
-                "W / A / S / D  - Move",
-                "SPACE / B       - Place Bomb",
-                "1               - Normal Bomb",
-                "2               - Pumped Bomb",
-                "3               - Remote Bomb",
-                "Q               - Detonate Remote Bombs",
-                "ESC             - Return to Pause Menu"
-            };
+        for (int i = 0; i < options.length; i++) {
 
-            graphics.setForegroundColor(TextColor.ANSI.WHITE);
+            String label = options[i].get_label();
 
-            for (int i = 0; i < instructions.length; i++) {
+            int option_y = menu_start_y + i;
+            int label_x = center_x - label.length() / 2;
 
-                String line = instructions[i];
-                int x = center_x - line.length() / 2;
-                int y = menu_start_y + i;
-
-                if (
-                    x >= 0 &&
-                    y >= 0 &&
-                    x + line.length() <= width &&
-                    y < height
-                ) {
-                    graphics.putString(x, y, line);
-                }
+            if (
+                option_y < 0 ||
+                option_y >= height ||
+                label_x < 0 ||
+                label_x + label.length() > width
+            ) {
+                continue;
             }
 
-        } else {
+            if (i == pause_state.get_selected_index()) {
 
-            pause_option[] options = pause_option.values();
+                graphics.setBackgroundColor(orange);
+                graphics.setForegroundColor(TextColor.ANSI.WHITE);
 
-            for (int i = 0; i < options.length; i++) {
+                graphics.putString(
+                    label_x,
+                    option_y,
+                    label,
+                    SGR.BOLD
+                );
 
-                String label = options[i].get_label();
+                graphics.setBackgroundColor(TextColor.ANSI.DEFAULT);
 
-                int option_y = menu_start_y + i;
-                int label_x = center_x - label.length() / 2;
+            } else {
 
-                if (
-                    option_y < 0 ||
-                    option_y >= height ||
-                    label_x < 0 ||
-                    label_x + label.length() > width
-                ) {
-                    continue;
-                }
+                graphics.setForegroundColor(TextColor.ANSI.WHITE);
 
-                if (i == pause_state.get_selected_index()) {
-
-                    graphics.setForegroundColor(TextColor.ANSI.YELLOW);
-
-                    graphics.putString(
-                        label_x,
-                        option_y,
-                        "> " + label + " <",
-                        SGR.BOLD
-                    );
-
-                } else {
-
-                    graphics.setForegroundColor(TextColor.ANSI.WHITE);
-
-                    graphics.putString(
-                        label_x,
-                        option_y,
-                        label
-                    );
-                }
+                graphics.putString(
+                    label_x,
+                    option_y,
+                    label
+                );
             }
-        }
-
-        String controls = pause_state.is_showing_instructions()
-            ? "ESC to return"
-            : "UP / DOWN to navigate | ENTER to select";
-
-        int controls_x = center_x - controls.length() / 2;
-        int controls_y = height - 2;
-
-        if (
-            controls_y >= 0 &&
-            controls_x >= 0 &&
-            controls_x + controls.length() <= width
-        ) {
-
-            graphics.setForegroundColor(TextColor.ANSI.CYAN);
-
-            graphics.putString(
-                controls_x,
-                controls_y,
-                controls
-            );
         }
 
         screen.refresh();

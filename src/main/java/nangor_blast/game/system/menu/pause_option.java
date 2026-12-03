@@ -3,7 +3,7 @@ package nangor_blast.game.system.menu;
 public enum pause_option {
     back_to_game("Back to Game"),
     how_to_play("How to Play"),
-    exit("Exit");
+    exit("Exit to Main Menu");
 
     private final String label;
 

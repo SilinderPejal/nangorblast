@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.cli;
 
 import java.io.IOException;
@@ -166,6 +167,17 @@ public class cli_application implements game_event_listener {
                             ) {
                                 dirty = true;
                             }
+
+                            if (
+                                state_manager.get_current_state_type() !=
+                                game_state_type.pause
+                            ) {
+                                dirty = true;
+                            }
+
+                            if (htp_active) {
+                                dirty = true;
+                            }
                         }
 
                     } else {
@@ -205,10 +217,15 @@ public class cli_application implements game_event_listener {
                             input_handler.is_pause_requested()
                         ) {
 
+                            if (session != null) {
+                                session.get_timer().stop();
+                            }
+
                             state_manager.change_state(
                                 new pause_state(
                                     state_manager,
-                                    state_manager.get_current_state()
+                                    state_manager.get_current_state(),
+                                    menu_state
                                 )
                             );
 
@@ -348,7 +365,7 @@ public class cli_application implements game_event_listener {
                 break;
 
             case Escape:
-                current_pause.resume_game();
+                resume_game(current_pause);
                 break;
 
             case Enter:
@@ -358,7 +375,7 @@ public class cli_application implements game_event_listener {
                 switch (selected) {
 
                     case back_to_game:
-                        current_pause.resume_game();
+                        resume_game(current_pause);
                         break;
 
                     case how_to_play:
@@ -370,6 +387,8 @@ public class cli_application implements game_event_listener {
                         if (session != null) {
                             session.get_event_manager()
                                 .remove_listener(this);
+
+                            session.get_timer().stop();
                         }
 
                         session = null;
@@ -387,6 +406,17 @@ public class cli_application implements game_event_listener {
             default:
                 break;
         }
+    }
+
+    private void resume_game(
+        pause_state current_pause
+    ) {
+
+        if (session != null) {
+            session.get_timer().start();
+        }
+
+        current_pause.resume_game();
     }
 
     private void initialize() {
@@ -488,6 +518,7 @@ public class cli_application implements game_event_listener {
 
         if (session != null) {
             session.get_event_manager().remove_listener(this);
+            session.get_timer().stop();
         }
 
         IOException error = null;

@@ -19,17 +19,6 @@ public class pause_state implements game_state {
 
     public pause_state(
         game_state_manager state_manager,
-        game_state previous_state
-    ) {
-        this(
-            state_manager,
-            previous_state,
-            new menu_state()
-        );
-    }
-
-    public pause_state(
-        game_state_manager state_manager,
         game_state previous_state,
         menu_state main_menu_state
     ) {
@@ -41,6 +30,11 @@ public class pause_state implements game_state {
         controller = new pause_controller();
 
         showing_instructions = false;
+
+        if (previous_state instanceof playing_state) {
+            playing_state playing = (playing_state) previous_state;
+            playing.get_session().get_timer().stop();
+        }
     }
 
     @Override
@@ -82,6 +76,12 @@ public class pause_state implements game_state {
     }
 
     public void resume_game() {
+
+        if (previous_state instanceof playing_state) {
+            playing_state playing = (playing_state) previous_state;
+            playing.get_session().get_timer().start();
+        }
+
         state_manager.restore_state(previous_state);
     }
 
