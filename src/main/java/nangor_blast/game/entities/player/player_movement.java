@@ -71,6 +71,64 @@ public class player_movement {
         return true;
     }
 
+    private void notify_event(
+        event_type type,
+        player player,
+        int value
+    ) {
+
+        if (event_manager == null) {
+            return;
+        }
+
+        event_manager.notify_event(
+            new game_event(
+                type,
+                player,
+                null,
+                player.get_x(),
+                player.get_y(),
+                value
+            )
+        );
+    }
+
+    private void notify_wall_hit(player player, int x, int y) {
+
+        if (event_manager == null || !map.is_inside(x, y)) {
+            return;
+        }
+
+        char tile = map.get_tile_at(x, y);
+
+        if (tile == '#' || tile == 'D') {
+            notify_event(event_type.wall_hit, player, 0);
+        }
+    }
+
+    private void collect_power_up(player player) {
+
+        boolean has_power_up = map.get_power_up_at(
+            player.get_x(),
+            player.get_y()
+        ).isPresent();
+
+        if (!has_power_up) {
+            return;
+        }
+
+        map.collect_power_up(player);
+
+        boolean still_has_power_up = map.get_power_up_at(
+            player.get_x(),
+            player.get_y()
+        ).isPresent();
+
+        if (!still_has_power_up) {
+            notify_event(event_type.power_up_collected, player, 0);
+        }
+    }
+
     public boolean move_player(player player, int dx, int dy) {
 
         if (player == null || !player.is_alive() || !player.is_active()) {
@@ -91,12 +149,14 @@ public class player_movement {
         int new_y = player.get_y() + dy;
 
         if (!can_move_to(new_x, new_y)) {
+            notify_wall_hit(player, new_x, new_y);
             return false;
         }
 
-        // Pindah ke tile yang sudah diperiksa, lalu ambil item jika ada.
         player.set_position(new_x, new_y);
-        map.collect_power_up(player);
+        collect_power_up(player);
+
+        boolean sliding = false;
 
         while (ice.is_on_ice(player.get_x(), player.get_y())) {
 
@@ -104,30 +164,25 @@ public class player_movement {
             int next_y = player.get_y() + dy;
 
             if (!can_move_to(next_x, next_y)) {
+                notify_wall_hit(player, next_x, next_y);
                 break;
             }
 
+            sliding = true;
+
             player.set_position(next_x, next_y);
-            map.collect_power_up(player);
+            collect_power_up(player);
         }
 
-        // Speed Up membuat gerakan berikutnya bisa dilakukan lebih cepat.
+        if (sliding) {
+            notify_event(event_type.ice_slide, player, 0);
+        }
+
         next_move_nanos = now + (long) (
             base_move_interval_nanos / player.get_speed()
         );
 
-        if (event_manager != null) {
-            event_manager.notify_event(
-                new game_event(
-                    event_type.player_moved,
-                    player,
-                    null,
-                    player.get_x(),
-                    player.get_y(),
-                    0
-                )
-            );
-        }
+        notify_event(event_type.player_moved, player, 0);
 
         return true;
     }

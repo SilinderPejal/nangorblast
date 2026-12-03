@@ -7,7 +7,7 @@ public enum audio_sfx {
     wall_hit("sfx/wall_hit.mp3"),
     player_damage("sfx/player_damage.mp3"),
     powerup_collect("sfx/powerup_collect.mp3"),
-    enemy_damage("sfx/enemy_damage.mp3");
+    boss_damage("sfx/boss_damage.mp3");
 
     private final String path;
 

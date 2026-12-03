@@ -21,6 +21,8 @@ public class game_event {
         player_damaged,
         player_died,
         player_respawned,
+        wall_hit,
+        ice_slide,
 
         // Bomb
         bomb_placed,

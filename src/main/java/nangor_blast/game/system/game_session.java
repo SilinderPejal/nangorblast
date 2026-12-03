@@ -1,4 +1,3 @@
-
 package nangor_blast.game.system;
 
 import nangor_blast.game.environment.game_map;
@@ -39,9 +38,11 @@ public class game_session {
         timer = new game_timer();
 
         event_manager.add_listener(event -> {
-            if (event.get_type() == event_type.block_destroyed
-                    && event.get_target() instanceof destructible_block
-                    && current_map != null) {
+            if (
+                event.get_type() == event_type.block_destroyed
+                && event.get_target() instanceof destructible_block
+                && current_map != null
+            ) {
 
                 power_up_drop.try_spawn(
                     current_map,
@@ -52,13 +53,15 @@ public class game_session {
         });
 
         event_manager.add_listener(event -> {
-            if (event.get_type() == event_type.entity_damaged
-                    && event.get_target() instanceof enemy defeated
-                    && !defeated.is_alive()) {
+            if (
+                event.get_type() == event_type.entity_damaged
+                && event.get_target() instanceof enemy defeated
+                && !defeated.is_alive()
+            ) {
                 score.add_enemy_score(defeated.get_score_value());
             }
         });
-        
+
         bomb_manager = null;
         player_respawn = null;
         enemy_manager = null;
@@ -119,7 +122,8 @@ public class game_session {
         enemy_manager = new enemy_manager(
             current_map,
             bomb_manager,
-            player
+            player,
+            event_manager
         );
 
         player_respawn = new player_respawn(
@@ -167,7 +171,6 @@ public class game_session {
             return;
         }
 
-        // Game over karena waktu habis.
         if (timer.is_time_up()) {
             game_over();
             return;
@@ -188,7 +191,6 @@ public class game_session {
         if (player != null) {
             player.update_invulnerability();
 
-            // Game over jika player kehabisan nyawa.
             if (!player.is_alive()) {
                 game_over();
             }
@@ -223,8 +225,8 @@ public class game_session {
         }
 
         if (
-            current_map.get_width() != 14 ||
-            current_map.get_height() != 10
+            current_map.get_width() != 14
+            || current_map.get_height() != 10
         ) {
             return false;
         }
@@ -267,7 +269,7 @@ public class game_session {
     public score_tracker get_score_tracker() {
         return score;
     }
-    
+
     public game_map get_current_map() {
         return current_map;
     }

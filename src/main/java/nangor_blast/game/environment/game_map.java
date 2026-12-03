@@ -1,4 +1,3 @@
-
 package nangor_blast.game.environment;
 
 import java.util.Optional;

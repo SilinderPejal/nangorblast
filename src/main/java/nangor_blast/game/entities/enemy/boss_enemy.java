@@ -1,4 +1,3 @@
-
 package nangor_blast.game.entities.enemy;
 
 import java.util.ArrayList;
@@ -6,6 +5,10 @@ import java.util.List;
 import java.util.Random;
 
 import nangor_blast.game.entities.entity;
+import nangor_blast.game.entities.player.player;
+import nangor_blast.game.system.event.game_event;
+import nangor_blast.game.system.event.game_event.event_type;
+import nangor_blast.game.system.event.game_event_manager;
 import nangor_blast.interfaces.blast_world;
 import nangor_blast.interfaces.damageable;
 
@@ -23,6 +26,8 @@ public abstract class boss_enemy extends enemy {
 
     private final Random random = new Random();
 
+    private game_event_manager event_manager;
+
     protected int current_phase;
     protected int facing_dx;
     protected int facing_dy;
@@ -37,8 +42,15 @@ public abstract class boss_enemy extends enemy {
     private boolean hit_applied;
     private boolean activated;
 
-    protected boss_enemy(int x, int y, int max_health, double speed, int score_value) {
+    protected boss_enemy(
+        int x,
+        int y,
+        int max_health,
+        double speed,
+        int score_value
+    ) {
         super(x, y, max_health, speed, score_value);
+
         current_phase = 1;
         facing_dx = 0;
         facing_dy = 1;
@@ -46,8 +58,16 @@ public abstract class boss_enemy extends enemy {
         activated = false;
     }
 
+    public void set_event_manager(game_event_manager event_manager) {
+        this.event_manager = event_manager;
+    }
+
     @Override
-    public void update(double delta_time, blast_world world, entity target) {
+    public void update(
+        double delta_time,
+        blast_world world,
+        entity target
+    ) {
 
         if (!is_active()) {
             return;
@@ -149,7 +169,10 @@ public abstract class boss_enemy extends enemy {
         return dx <= 1 && dy <= 1 && (dx + dy > 0);
     }
 
-    private void start_next_attack(blast_world world, entity target) {
+    private void start_next_attack(
+        blast_world world,
+        entity target
+    ) {
 
         List<boss_attack> candidates = new ArrayList<>();
 
@@ -214,6 +237,20 @@ public abstract class boss_enemy extends enemy {
             d.take_damage(attack_damage);
 
             hit_applied = true;
+
+            if (target instanceof player p && event_manager != null) {
+
+                event_manager.notify_event(
+                    new game_event(
+                        event_type.player_damaged,
+                        this,
+                        p,
+                        p.get_x(),
+                        p.get_y(),
+                        attack_damage
+                    )
+                );
+            }
         }
     }
 
@@ -333,6 +370,6 @@ public abstract class boss_enemy extends enemy {
     }
 
     public boolean is_activated() {
-    return activated;
+        return activated;
     }
 }

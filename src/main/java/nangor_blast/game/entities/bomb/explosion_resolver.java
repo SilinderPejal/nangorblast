@@ -1,6 +1,5 @@
 package nangor_blast.game.entities.bomb;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
@@ -9,8 +8,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.ArrayDeque;
 
 import nangor_blast.game.entities.entity;
+import nangor_blast.game.entities.enemy.boss_enemy;
 import nangor_blast.game.entities.player.player;
 import nangor_blast.game.system.event.game_event;
 import nangor_blast.game.system.event.game_event.event_type;
@@ -80,12 +81,15 @@ public final class explosion_resolver {
             result.add(new explosion(current, area));
 
             for (blast_block destroyed : to_destroy) {
+
                 destroyed.destroy();
 
-                // Kirim event setelah block hancur agar tile bisa ditempati item.
-                if (event_manager != null
-                        && destroyed instanceof block tile_block
-                        && !tile_block.is_active()) {
+                if (
+                    event_manager != null
+                    && destroyed instanceof block tile_block
+                    && !tile_block.is_active()
+                ) {
+
                     event_manager.notify_event(
                         new game_event(
                             event_type.block_destroyed,
@@ -102,9 +106,9 @@ public final class explosion_resolver {
             for (bomb other : all_bombs) {
 
                 if (
-                    !seen.contains(other) &&
-                    !other.is_exploded() &&
-                    area.contains(
+                    !seen.contains(other)
+                    && !other.is_exploded()
+                    && area.contains(
                         new blast_tile(
                             other.get_x(),
                             other.get_y()
@@ -138,10 +142,10 @@ public final class explosion_resolver {
         for (entity target : entities) {
 
             if (
-                !target.is_active() ||
-                !(target instanceof damageable d) ||
-                !blast.covers(target.get_x(), target.get_y()) ||
-                !d.can_be_damaged()
+                !target.is_active()
+                || !(target instanceof damageable d)
+                || !blast.covers(target.get_x(), target.get_y())
+                || !d.can_be_damaged()
             ) {
                 continue;
             }
@@ -180,6 +184,20 @@ public final class explosion_resolver {
                 }
 
             } else {
+
+                if (target instanceof boss_enemy) {
+
+                    event_manager.notify_event(
+                        new game_event(
+                            event_type.boss_damaged,
+                            blast.get_source(),
+                            target,
+                            target.get_x(),
+                            target.get_y(),
+                            player_damage
+                        )
+                    );
+                }
 
                 event_manager.notify_event(
                     new game_event(

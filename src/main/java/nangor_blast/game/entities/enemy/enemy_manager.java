@@ -9,6 +9,9 @@ import nangor_blast.game.environment.game_map;
 import nangor_blast.game.system.bomb_manager;
 import nangor_blast.game.system.audio.audio_manager;
 import nangor_blast.game.system.audio.audio_bgm;
+import nangor_blast.game.system.event.game_event;
+import nangor_blast.game.system.event.game_event.event_type;
+import nangor_blast.game.system.event.game_event_manager;
 
 import nangor_blast.interfaces.blast_block;
 import nangor_blast.interfaces.blast_world;
@@ -18,6 +21,7 @@ public class enemy_manager {
     private final game_map map;
     private final bomb_manager bomb_manager;
     private final player player;
+    private final game_event_manager event_manager;
 
     private final blast_world enemy_world;
 
@@ -34,10 +38,20 @@ public class enemy_manager {
         bomb_manager bomb_manager,
         player player
     ) {
+        this(map, bomb_manager, player, null);
+    }
+
+    public enemy_manager(
+        game_map map,
+        bomb_manager bomb_manager,
+        player player,
+        game_event_manager event_manager
+    ) {
 
         this.map = map;
         this.bomb_manager = bomb_manager;
         this.player = player;
+        this.event_manager = event_manager;
 
         next_contact_damage_nanos = 0;
         last_update_nanos = System.nanoTime();
@@ -50,7 +64,6 @@ public class enemy_manager {
             }
 
             @Override
-            // collision
             public boolean is_walkable(int x, int y) {
 
                 if (!map.is_walkable(x, y)) {
@@ -116,10 +129,7 @@ public class enemy_manager {
                 }
 
                 if (tile == 'B') {
-
-                    add_enemy(
-                        new mantis(x, y)
-                    );
+                    add_enemy(new mantis(x, y));
                 }
             }
         }
@@ -129,7 +139,6 @@ public class enemy_manager {
 
         List<int[]> route = new ArrayList<>();
 
-        // posisi awal enemy
         route.add(new int[] { x, y });
 
         int[][] directions = {
@@ -139,7 +148,6 @@ public class enemy_manager {
             { 0, -1 }
         };
 
-        // cari tile walkable untuk route enemy
         for (int[] direction : directions) {
 
             int nx = x + direction[0];
@@ -169,7 +177,6 @@ public class enemy_manager {
 
         enemies.add(new_enemy);
 
-        // enemy didaftarkan sebagai target bomb agar bisa terkena explosion
         bomb_manager.add_target(new_enemy);
     }
 
@@ -182,7 +189,6 @@ public class enemy_manager {
 
         last_update_nanos = now;
 
-        // Batasi delta time jika game mengalami lag.
         delta_time = Math.min(delta_time, 0.25);
 
         update(delta_time);
@@ -198,9 +204,12 @@ public class enemy_manager {
 
         for (enemy current_enemy : enemies) {
 
-            // Enemy mati tidak perlu di-update.
             if (!current_enemy.is_alive()) {
                 continue;
+            }
+
+            if (current_enemy instanceof boss_enemy boss) {
+                boss.set_event_manager(event_manager);
             }
 
             current_enemy.update(
@@ -218,7 +227,6 @@ public class enemy_manager {
         }
 
         for (enemy spawned_enemy : pending_spawns) {
-
             add_enemy(spawned_enemy);
         }
 
@@ -250,7 +258,6 @@ public class enemy_manager {
             !active_boss_exists
             && audio.get_current_bgm() == audio_bgm.boss
         ) {
-
             audio.play_bgm(audio_bgm.gameplay);
         }
     }
@@ -275,9 +282,26 @@ public class enemy_manager {
 
                 long now = System.nanoTime();
 
-                if (now >= next_contact_damage_nanos) {
+                if (
+                    now >= next_contact_damage_nanos
+                    && player.can_be_damaged()
+                ) {
 
                     player.take_damage(1);
+
+                    if (event_manager != null) {
+
+                        event_manager.notify_event(
+                            new game_event(
+                                event_type.player_damaged,
+                                current_enemy,
+                                player,
+                                player.get_x(),
+                                player.get_y(),
+                                1
+                            )
+                        );
+                    }
 
                     next_contact_damage_nanos =
                         now + contact_damage_interval_nanos;
