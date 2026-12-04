@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.gui.libgdx;
 
 import com.badlogic.gdx.Game;
@@ -6,6 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
+import nangor_blast.game.system.audio.audio_manager;
 import nangor_blast.game.system.display.gui.libgdx.view.gui_main_menu;
 
 public class nangor_blast_game extends Game {
@@ -39,7 +41,7 @@ public class nangor_blast_game extends Game {
         batch.setProjectionMatrix(camera.combined);
 
         setScreen(
-            new gui_main_menu(batch, viewport)
+            new gui_main_menu(this, batch, viewport)
         );
     }
 
@@ -83,5 +85,7 @@ public class nangor_blast_game extends Game {
         }
 
         batch.dispose();
+
+        audio_manager.get_instance().close();
     }
 }

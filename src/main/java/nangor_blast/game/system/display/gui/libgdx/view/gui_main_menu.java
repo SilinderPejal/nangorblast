@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.gui.libgdx.view;
 
 import com.badlogic.gdx.Gdx;
@@ -13,6 +14,10 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
+import nangor_blast.game.system.audio.audio_bgm;
+import nangor_blast.game.system.audio.audio_manager;
+import nangor_blast.game.system.display.gui.libgdx.nangor_blast_game;
 
 public class gui_main_menu extends ScreenAdapter {
 
@@ -33,6 +38,7 @@ public class gui_main_menu extends ScreenAdapter {
     private static final float WINDOW_BUTTON_WIDTH = 180f;
     private static final float WINDOW_BUTTON_HEIGHT = 48f;
 
+    private final nangor_blast_game game;
     private final SpriteBatch batch;
     private final ShapeRenderer shape;
     private final BitmapFont font;
@@ -69,10 +75,12 @@ public class gui_main_menu extends ScreenAdapter {
     private final Vector3 mouse_position = new Vector3();
 
     public gui_main_menu(
+        nangor_blast_game game,
         SpriteBatch batch,
         ExtendViewport viewport
     ) {
 
+        this.game = game;
         this.batch = batch;
         this.viewport = viewport;
 
@@ -93,6 +101,16 @@ public class gui_main_menu extends ScreenAdapter {
                 Gdx.files.internal(HOW_TO_PLAY_BACKGROUND_PATH)
             );
         }
+
+        set_input();
+    }
+
+    @Override
+    public void show() {
+        audio_manager.get_instance().play_bgm(audio_bgm.menu);
+    }
+
+    private void set_input() {
 
         Gdx.input.setInputProcessor(new InputAdapter() {
 
@@ -249,7 +267,7 @@ public class gui_main_menu extends ScreenAdapter {
         switch (selected_index) {
 
             case 0:
-                message = "Gameplay will be implemented next.";
+                game.setScreen(new gui_gameplay(batch, viewport));
                 break;
 
             case 1:
