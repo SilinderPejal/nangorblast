@@ -1,3 +1,4 @@
+
 package nangor_blast.game.system.display.cli.view;
 
 import java.io.IOException;
@@ -19,7 +20,7 @@ public class cli_htp {
         int height = screen.getTerminalSize().getRows();
 
         int center_x = width / 2;
-        int start_y = height / 2 - 7;
+        int start_y = height / 2 - 9;
 
         graphics.setBackgroundColor(TextColor.ANSI.DEFAULT);
 
@@ -28,16 +29,19 @@ public class cli_htp {
             "Uncle Frod told me to write the instruction for you,",
             "so if you feel lost make sure to read it alright?",
             "",
+            "What to do",
+            "Defeat all enemies and reach the exit before the timer runs out",
+            "",
             "Control",
             "Arrow keys = navigate the main menu",
             "Enter = select",
-            "esc = return or pause",
+            "Esc = return or pause",
             "ASWD = move around the map",
             "1 = change bomb type to normal bomb",
             "2 = change bomb type to pumped bomb",
             "3 = change bomb type to remote bomb",
-            "b = place bomb",
-            "q = detonate remote bomb",
+            "Space = place bomb",
+            "Q = detonate remote bomb",
             "",
             "Well that's all! Have a fun journey~"
         };
@@ -75,7 +79,29 @@ public class cli_htp {
                     SGR.BOLD
                 );
 
-            } else if (i >= 5 && i <= 13) {
+            } else if (i == 5) {
+
+                graphics.setForegroundColor(TextColor.ANSI.WHITE);
+
+                graphics.putString(
+                    x,
+                    y,
+                    line,
+                    SGR.BOLD
+                );
+
+            } else if (i == 7) {
+
+                graphics.setForegroundColor(TextColor.ANSI.MAGENTA);
+
+                graphics.putString(
+                    x,
+                    y,
+                    line,
+                    SGR.BOLD
+                );
+
+            } else if (i >= 8 && i <= 16) {
 
                 int separator = line.indexOf("=");
 
