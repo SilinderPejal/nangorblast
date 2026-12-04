@@ -75,7 +75,7 @@ Suprisingly i got some help from a mysterious traveler with my adventure.
 
 | Member | Task |
 |---|---|
-| Erin Cherryl Angela | 1. Divided the tasks among team members.<br>2. Designed the code architecture.<br>3. Implemented game initialization, player, map, game flow, and CLI display. |
+| Erin Cherryl Angela | 1. Divided the tasks among team members.<br>2. Designed the code architecture.<br>3. Implemented game initialization, player, map, game flow, bomb kick, sfx, bgm, CLI display, and GUI display. |
 | Virdhi Yastana Buma | 1. Implemented the Enemy feature (F05). |
 | Eka Suci Ramadhani | 1. Implemented the Bomb (F02) and Explosion (F03) features.<br>2. Created the class diagram for F02 and F03. |
 | Muhammad Nabil Aizar Ramadhan | 1. Implemented the Block (F04) and Power-Up (F06) features.<br>2. Implemented the initial version of the Score feature (F08). |
